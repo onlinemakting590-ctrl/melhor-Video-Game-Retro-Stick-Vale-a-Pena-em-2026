@@ -1804,5 +1804,63 @@
             return tmp.textContent || tmp.innerText || "";
         }
     </script>
+    <script>
+    // Configurações de Autenticação Padrão
+    let auth = JSON.parse(localStorage.getItem('rb_auth')) || { u: 'admin', p: 'admin' };
+    let isLoggedIn = false;
+
+    // Função de Navegação (Essencial para as trocas de tela)
+    function navigateTo(view, params = null) {
+        const mainView = document.getElementById('main-view');
+        const template = document.getElementById('tpl-' + view);
+        
+        if (template) {
+            mainView.innerHTML = template.innerHTML;
+            window.scrollTo(0, 0);
+            
+            // Lógica específica para a tela de Login
+            if (view === 'login' && isLoggedIn) navigateTo('admin');
+        } else {
+            console.error("Template não encontrado: " + view);
+        }
+    }
+
+    // Função de Login
+    function handleAuth() {
+        const u = document.getElementById('auth-u').value;
+        const p = document.getElementById('auth-p').value;
+
+        if (u === auth.u && p === auth.p) {
+            isLoggedIn = true;
+            document.getElementById('nav-login').classList.add('hidden');
+            document.getElementById('nav-admin').classList.remove('hidden');
+            navigateTo('admin');
+        } else {
+            alert('Usuário ou senha incorretos!');
+        }
+    }
+
+    // Inicialização do Blog
+    window.onload = () => {
+        navigateTo('home');
+        // Mostrar banner de cookies
+        if (!localStorage.getItem('cookies-accepted')) {
+            document.getElementById('cookie-banner').style.display = 'flex';
+        }
+    };
+
+    function acceptCookies() {
+        localStorage.setItem('cookies-accepted', 'true');
+        document.getElementById('cookie-banner').style.display = 'none';
+    }
+
+    function logout() {
+        isLoggedIn = false;
+        document.getElementById('nav-login').classList.remove('hidden');
+        document.getElementById('nav-admin').classList.add('hidden');
+        navigateTo('home');
+    }
+</script>
 </body>
+
 </html>
